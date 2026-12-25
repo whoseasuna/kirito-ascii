@@ -1,0 +1,22 @@
+{
+  // KiritoASCII by @Whosekirito — Cloudflare Worker + static assets + KV share links.
+  // Standard deploy (desktop):  npm run build && wrangler deploy
+  // Termux/Android (no workerd): npm run build && CLOUDFLARE_API_TOKEN=... npm run deploy:cf
+  // The deploy script fills in KV_ID / ACCOUNT_ID below automatically.
+  "name": "kirito-ascii",
+  "account_id": "bff513faf2be2975098b726dd1550617",
+  "main": "worker.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "SHARES",
+      "id": "REPLACE_WITH_KV_ID"
+    }
+  ]
+}

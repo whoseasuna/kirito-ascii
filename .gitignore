@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.test-out/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.wrangler/
+.dev.vars
+__pycache__/
+*.pyc
