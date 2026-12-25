@@ -35,6 +35,7 @@ interface PreviewStageProps {
   onViewModeChange: (mode: ViewMode) => void;
   onImportClick: (acceptMode?: MediaKind) => void;
   onCopyText: () => void;
+  onOpenTextAscii?: () => void;
   onPanChange: (panX: number, panY: number) => void;
   onZoomChange: (zoom: number) => void;
   onMoveSelectedText?: (x: number, y: number) => void;
@@ -63,6 +64,7 @@ export default function PreviewStage({
   onViewModeChange,
   onImportClick,
   onCopyText,
+  onOpenTextAscii,
   onPanChange,
   onZoomChange,
   onMoveSelectedText,
@@ -376,6 +378,15 @@ export default function PreviewStage({
               >
                 Select video
               </button>
+              {onOpenTextAscii && (
+                <button
+                  type="button"
+                  onClick={onOpenTextAscii}
+                  className="h-10 px-5 font-[family-name:var(--font-doto)] text-[14px] font-semibold tracking-[0.05em] uppercase rounded-[2px] transition-colors bg-[#19191d] hover:bg-[#232329] text-[#d6d6dc] border border-[#2c2c33] focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#ececef]"
+                >
+                  Text / Name ASCII
+                </button>
+              )}
             </div>
 
             <p className="mt-4 font-mono text-[11px] text-[#767682]">

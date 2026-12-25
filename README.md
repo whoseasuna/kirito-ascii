@@ -24,6 +24,15 @@ same ASCII style) live in the studio.
    lands on the studio with your media + style already loaded. Links last
    **30 days**. The `@Whosekirito` watermark is always visible.
 
+## Text / Name ASCII
+
+Tap **Text** (top bar, or `T`) — no photo/video needed:
+
+- Ready-made messages: **Happy Birthday**, **I Love You**, Congratulations, Thank You, Welcome, Happy New Year, Miss You, Proud of You — or type any name/message.
+- **Select ASCII characters**: Block `█▓▒░`, Classic `#@%`, Dots, Stars, Hearts, or your own custom characters.
+- Border frame + text color options, live preview.
+- **Copy ASCII**, download **.TXT** or **PNG** (with the `@Whosekirito` watermark), or **Copy share link** — the link (`/?t=…`) carries the design in the URL itself, so anyone who opens it sees your exact text ASCII. No upload needed.
+
 Editing/rendering still happens 100% on-device in the browser. Nothing is
 uploaded unless you tap **Share link**. Export (PNG / TXT / video download) is
 still available from the **Export** button.

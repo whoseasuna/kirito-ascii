@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Download, Link2, SlidersHorizontal, Trash2, Upload } from "lucide-react";
+import { Download, Link2, SlidersHorizontal, Trash2, Type, Upload } from "lucide-react";
 import { formatBytes } from "@/engine/mediaLoader";
 import type { LoadedMedia, MediaKind } from "@/engine/types";
 
@@ -13,6 +13,7 @@ interface TopBarProps {
   onRemoveMedia: () => void;
   onOpenExport: () => void;
   onOpenShare: () => void;
+  onOpenTextAscii: () => void;
   onOpenSettings: () => void;
 }
 
@@ -24,6 +25,7 @@ export default function TopBar({
   onRemoveMedia,
   onOpenExport,
   onOpenShare,
+  onOpenTextAscii,
   onOpenSettings,
 }: TopBarProps) {
   return (
@@ -126,6 +128,17 @@ export default function TopBar({
               <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={onOpenTextAscii}
+            className="h-8 w-8 min-[400px]:w-auto min-[400px]:px-3 flex items-center justify-center gap-1.5 text-[12px] bg-[#19191d] hover:bg-[#232329] text-[#c6c6ce] border border-[#2c2c33] rounded-[2px] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-[#d48f38] cursor-pointer"
+            aria-label="Create name or message ASCII text"
+            title="Text / Name ASCII — Happy Birthday, I Love You, your name…"
+          >
+            <Type className="w-3.5 h-3.5" strokeWidth={2} />
+            <span className="hidden min-[400px]:inline">Text</span>
+          </button>
 
           <button
             type="button"

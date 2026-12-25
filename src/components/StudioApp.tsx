@@ -55,12 +55,17 @@ import {
   fetchSharedCreation,
   getShareIdFromLocation,
 } from "@/engine/share";
+import {
+  getTextShareFromLocation,
+  type AsciiTextSharePayload,
+} from "@/engine/asciiText";
 import ControlPanel from "./ControlPanel";
 import EditTimeline from "./EditTimeline";
 import ExportDialog from "./ExportDialog";
 import PreviewStage from "./PreviewStage";
 import SettingsDrawer from "./SettingsDrawer";
 import ShareDialog from "./ShareDialog";
+import AsciiTextStudio from "./AsciiTextStudio";
 import TopBar from "./TopBar";
 import VideoTimeline from "./VideoTimeline";
 
@@ -113,6 +118,8 @@ export default function StudioApp() {
   const [copiedRecently, setCopiedRecently] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [textAsciiOpen, setTextAsciiOpen] = useState(false);
+  const [textAsciiInitial, setTextAsciiInitial] = useState<AsciiTextSharePayload | null>(null);
   const [sharedBanner, setSharedBanner] = useState<{ id: string; name: string } | null>(null);
   const [exportSession, setExportSession] = useState(0);
   const [exportFrameSnapshot, setExportFrameSnapshot] = useState<AsciiFrameData | null>(null);
@@ -1061,6 +1068,22 @@ export default function StudioApp() {
     };
   }, [media, renderSourceFrame]);
 
+  // Open a shared Text/Name ASCII design when this page was opened via ?t=<payload>
+  useEffect(() => {
+    const payload = getTextShareFromLocation();
+    if (payload) {
+      queueMicrotask(() => {
+        setTextAsciiInitial(payload);
+        setTextAsciiOpen(true);
+      });
+    }
+  }, []);
+
+  const openTextAsciiStudio = useCallback(() => {
+    setTextAsciiInitial(null);
+    setTextAsciiOpen(true);
+  }, []);
+
   // Load a shared creation when this page was opened via /s/<id>
   const sharedLoadStartedRef = useRef(false);
   useEffect(() => {
@@ -1534,10 +1557,11 @@ export default function StudioApp() {
       if (e.key === "Escape") {
         if (settingsOpen) setSettingsOpen(false);
         if (shareOpen) setShareOpen(false);
+        if (textAsciiOpen) setTextAsciiOpen(false);
         return;
       }
 
-      if (inInput || exportOpen || settingsOpen || shareOpen) return;
+      if (inInput || exportOpen || settingsOpen || shareOpen || textAsciiOpen) return;
 
       if (e.code === "Space" && mediaRef.current) {
         e.preventDefault();
@@ -1550,11 +1574,13 @@ export default function StudioApp() {
         openExportDialog();
       } else if (e.key.toLowerCase() === "s" && mediaRef.current) {
         setShareOpen(true);
+      } else if (e.key.toLowerCase() === "t") {
+        openTextAsciiStudio();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [exportOpen, settingsOpen, shareOpen, handleTogglePlay, openExportDialog]);
+  }, [exportOpen, settingsOpen, shareOpen, textAsciiOpen, handleTogglePlay, openExportDialog, openTextAsciiStudio]);
 
   // Global drag & drop listeners
   const onDragEnter = (e: React.DragEvent) => {
@@ -1624,6 +1650,7 @@ export default function StudioApp() {
         onRemoveMedia={releaseCurrentMedia}
         onOpenExport={openExportDialog}
         onOpenShare={() => setShareOpen(true)}
+        onOpenTextAscii={openTextAsciiStudio}
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
@@ -1711,6 +1738,7 @@ export default function StudioApp() {
             onViewModeChange={setViewMode}
             onImportClick={openFilePicker}
             onCopyText={handleCopyText}
+            onOpenTextAscii={openTextAsciiStudio}
             onPanChange={(panX, panY) => handleSettingsChange({ panX, panY })}
             onZoomChange={(zoom) => handleSettingsChange({ zoom })}
             onMoveSelectedText={(x, y) => {
@@ -1923,6 +1951,15 @@ export default function StudioApp() {
           textClips={textClips}
           onIncludeWatermarkChange={setIncludeWatermark}
           onClose={() => setExportOpen(false)}
+        />
+      )}
+
+      {/* Text / Name ASCII Studio */}
+      {textAsciiOpen && (
+        <AsciiTextStudio
+          open={textAsciiOpen}
+          initial={textAsciiInitial}
+          onClose={() => setTextAsciiOpen(false)}
         />
       )}
 
