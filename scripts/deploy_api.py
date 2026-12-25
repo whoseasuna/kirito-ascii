@@ -147,11 +147,25 @@ def ensure_kv_namespace(account_id):
     return ns["id"]
 
 
+def _kv_put_one(account_id, kv_id, key, data):
+    """Single-key KV put (raw bytes). Used as fallback: some token types
+    (cfut_ user tokens) allow single-key PUT but reject the bulk endpoint
+    with HTTP 405 'Method not allowed for this authentication scheme'."""
+    quoted = urllib.parse.quote(key, safe="")
+    status, resp = api(
+        "PUT",
+        f"/accounts/{account_id}/storage/kv/namespaces/{kv_id}/values/{quoted}",
+        raw_body=data,
+        content_type="application/octet-stream",
+    )
+    must(status, resp, f"KV put {key}")
+
+
 def upload_assets(account_id, kv_id):
     out_dir = ROOT / "out"
     if not (out_dir / "index.html").exists():
         raise SystemExit("FAILED: out/index.html missing — run `npm run build` first.")
-    files = [p for p in out_dir.rglob("*") if p.is_file()]
+    files = sorted(p for p in out_dir.rglob("*") if p.is_file())
     log(f"Uploading {len(files)} static files to KV (a:<path> keys)...")
 
     entries = []
@@ -162,16 +176,26 @@ def upload_assets(account_id, kv_id):
         entries.append({"key": f"a:{rel}", "value": base64.b64encode(data).decode(), "base64": True})
         total_bytes += len(data)
 
+    # Try the fast bulk endpoint first; fall back to per-key PUTs on 405/403.
+    use_bulk = True
     chunk, chunk_bytes = [], 0
     flushed = 0
 
     def flush(chunk):
-        status, resp = api(
-            "POST",
-            f"/accounts/{account_id}/storage/kv/namespaces/{kv_id}/bulk",
-            chunk,
-        )
-        must(status, resp, f"KV bulk upload ({len(chunk)} keys)")
+        nonlocal use_bulk
+        if use_bulk:
+            status, resp = api(
+                "POST",
+                f"/accounts/{account_id}/storage/kv/namespaces/{kv_id}/bulk",
+                chunk,
+            )
+            if status in (403, 405) or not resp.get("success", False):
+                log("KV bulk endpoint rejected — falling back to per-key uploads.")
+                use_bulk = False
+            else:
+                return
+        for e in chunk:
+            _kv_put_one(account_id, kv_id, e["key"], base64.b64decode(e["value"]))
 
     for e in entries:
         chunk.append(e)
@@ -262,7 +286,7 @@ def ensure_workers_dev(account_id):
                 "(Workers & Pages -> your account subdomain), then redeploy."
             )
     status, resp = api(
-        "PUT",
+        "POST",
         f"/accounts/{account_id}/workers/scripts/{WORKER_NAME}/subdomain",
         {"enabled": True, "previews_enabled": False},
     )

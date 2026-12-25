@@ -172,7 +172,7 @@ async function handleGetShareMedia(env, id) {
   if (!env.SHARES) return json({ error: "Share storage (KV) is not bound." }, 503);
   const metaText = await env.SHARES.get(`share:${id}`, "text");
   if (!metaText) return json({ error: "Share link not found or expired." }, 404);
-  const buf = await env.SHARES.get(`share:${id}:media`, "arraybuffer");
+  const buf = await env.SHARES.get(`share:${id}:media`, "arrayBuffer");
   if (!buf) return json({ error: "Shared file not found." }, 404);
   let mime = "application/octet-stream";
   try {
@@ -205,7 +205,7 @@ async function serveStatic(request, env) {
   }
   if (env.SHARES) {
     const key = `a:${pathname.replace(/^\//, "")}`;
-    const buf = await env.SHARES.get(key, "arraybuffer");
+    const buf = await env.SHARES.get(key, "arrayBuffer");
     if (buf) {
       return new Response(buf, {
         headers: {
